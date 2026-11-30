@@ -129,8 +129,8 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
             _gun = cgc.Gun;
             _owner = cgc.Owner;
             _cgc = cgc;
-            _lastSwap = null!;
             _baseData = _activeSwap = GetBaseSwapData(_gun);
+            _lastSwap = _activeSwap;
             _currentList = new();
             _priorityStacks.Add(0, _currentList);
             _currentList.AddFirst(_activeSwap);
@@ -145,6 +145,17 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
                 return new LocalDataSwapper(cgc);
             else
                 return new DataSwapper(cgc);
+        }
+
+        public void Reset()
+        {
+            _priorityStacks.Clear();
+            _activeSwap = _baseData;
+            _currentList = new();
+            _priorityStacks.Add(0, _currentList);
+            _currentList.AddFirst(_activeSwap);
+            _highestPriority = 0;
+            UpdateData();
         }
 
         public void RefreshOwner() => _owner = _cgc.Owner;
@@ -264,14 +275,16 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
             _cgc.RefreshArchetypeCache(oldBlock);
 
             int newClipSize = _gun.GetMaxClip();
+            bool hasMag = newClipSize > 0 || clipSize > 0;
 
-            bool hasOwner = _owner.Player != null && PlayerBackpackManager.TryGetBackpack(_owner.Player.Owner, out var backpack);
+            PlayerBackpack? backpack = null;
+            bool hasOwner = _owner.Player != null && PlayerBackpackManager.TryGetBackpack(_owner.Player.Owner, out backpack);
             PlayerAmmoStorage? ammoStorage;
             InventorySlotAmmo? slotAmmo;
             float clipCost;
             if (hasOwner)
             {
-                ammoStorage = PlayerBackpackManager.GetBackpack(_owner.Player!.Owner).AmmoStorage;
+                ammoStorage = backpack!.AmmoStorage;
                 slotAmmo = ammoStorage.GetInventorySlotAmmo(_gun.AmmoType);
                 clipCost = clip * slotAmmo.CostOfBullet;
             }
@@ -292,6 +305,14 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
             float cost = newBlock.CostOfBullet;
             if (_owner.IsType(OwnerType.Sentry))
             {
+                if (_cgc.Destroyed)
+                {
+                    clip = 0;
+                    clipSize = 0;
+                    clipCost = 0;
+                    newClipSize = 0;
+                    hasMag = false;
+                }
                 slotAmmoClipSize = 0;
                 var sentryComp = (SentryGunComp)_gun;
                 cost = sentryComp.CostOfBullet;
@@ -318,7 +339,7 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
             else
             {
                 // Calculate the target magazine
-                float newMagFloat = (float)clip / clipSize * newClipSize + _magBuffer;
+                float newMagFloat = hasMag ? (float)clip / clipSize * newClipSize + _magBuffer : 0;
                 int newMag = Math.Min(newClipSize, (int)newMagFloat);
 
                 // Calculate the maximum amount of ammo we can give
@@ -326,7 +347,7 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
                 if (maxCost < newMag * cost)
                     newMag = (int)(maxCost / cost);
 
-                _magBuffer = Math.Max(0, clip - newMag * clipSize / newClipSize);
+                _magBuffer = hasMag ? Math.Max(0, clip - newMag * clipSize / newClipSize) : 0;
                 if (hasOwner)
                     slotAmmo!.AmmoInPack += clipCost - newMag * cost;
                 _gun.SetCurrentClip(newMag);
