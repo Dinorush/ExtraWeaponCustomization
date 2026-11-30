@@ -31,11 +31,13 @@ namespace EWC.CustomWeapon.Properties.Effects
         public bool EndCharge { get; private set; } = false;
         public bool EndFiring { get; private set; } = false;
         public bool KeepMagCost { get; private set; } = false;
+        public bool IsPersistent { get; private set; } = false;
 
         private ArchetypeDataBlock? _archBlock;
         private WeaponAudioDataBlock? _audioBlock;
         private BulletWeaponArchetype? _archetype;
         private LinkedListNode<SwapData>? _swapDataNode;
+        private bool _isActive = false;
         private readonly DelayedCallback _removeCallback;
 
         public DataSwap()
@@ -57,8 +59,20 @@ namespace EWC.CustomWeapon.Properties.Effects
 
         public override bool ShouldRegister(Type contextType)
         {
-            if (Trigger == null && contextType == typeof(WeaponTriggerContext)) return false;
+            if (IsPersistent)
+            {
+                if (contextType == typeof(WeaponSetupContext))
+                    return false;
+                if (contextType == typeof(WeaponClearContext))
+                    return false;
+            }
             return base.ShouldRegister(contextType);
+        }
+
+        public override void OnPropertiesSetup()
+        {
+            _isActive = IsPersistent;
+            base.OnPropertiesSetup();
         }
 
         public void Invoke(WeaponCreatedContext context)
@@ -73,11 +87,17 @@ namespace EWC.CustomWeapon.Properties.Effects
 
         public void Invoke(WeaponSetupContext context)
         {
-            if (_removeCallback.Active) // In case it was previously cleared by Temp Properties
+            _isActive = true;
+            // Can still be active if the property was removed
+            if (_removeCallback.Active)
                 ApplyData();
         }
 
-        public void Invoke(WeaponClearContext context) => ClearData();
+        public void Invoke(WeaponClearContext context)
+        {
+            _isActive = false;
+            ClearData();
+        }
 
         public override void TriggerReset()
         {
@@ -142,6 +162,8 @@ namespace EWC.CustomWeapon.Properties.Effects
 
         private void ApplyData()
         {
+            if (!_isActive) return;
+
             if (_swapDataNode != null)
                 CGC.DataSwapper.AddSwap(_swapDataNode);
             else
