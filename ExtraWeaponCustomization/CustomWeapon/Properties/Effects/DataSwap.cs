@@ -188,6 +188,7 @@ namespace EWC.CustomWeapon.Properties.Effects
             writer.WriteBoolean(nameof(EndCharge), EndCharge);
             writer.WriteBoolean(nameof(EndFiring), EndFiring);
             writer.WriteBoolean(nameof(KeepMagCost), KeepMagCost);
+            writer.WriteBoolean(nameof(IsPersistent), IsPersistent);
             writer.WriteNull(nameof(Trigger));
             writer.WriteEndObject();
         }
@@ -238,6 +239,10 @@ namespace EWC.CustomWeapon.Properties.Effects
                 case "keepclipcost":
                 case "keepclip":
                     KeepMagCost = reader.GetBoolean();
+                    break;
+                case "ispersistent":
+                case "persistent":
+                    IsPersistent = reader.GetBoolean();
                     break;
                 case "triggertype":
                 case "trigger":
