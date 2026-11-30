@@ -60,7 +60,7 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
 
         private void CopyArchetypeVars(BulletWeaponArchetype newArch, BulletWeaponArchetype oldArch)
         {
-            var settings = _activeSwap.Settings;
+            var settings = _activeSwap.Settings | _lastSwap.Settings;
             if (oldArch.m_inChargeup)
             {
                 if (settings.HasFlag(SwapSettings.EndCharge))
@@ -263,7 +263,7 @@ namespace EWC.CustomWeapon.ComponentWrapper.DataSwapper
 
         private void ChangeArchetype()
         {
-            var settings = _activeSwap.Settings;
+            var settings = _activeSwap.Settings | _lastSwap.Settings;
             var newBlock = _activeSwap.ArchetypeData;
 
             int clip = _gun.GetCurrentClip();
