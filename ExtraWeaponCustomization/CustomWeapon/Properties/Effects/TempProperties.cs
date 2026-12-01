@@ -56,12 +56,6 @@ namespace EWC.CustomWeapon.Properties.Effects
             }
         }
 
-        public override void OnPropertiesSetupFinal()
-        {
-            if (Invert)
-                ApplyProperties();
-        }
-
         public override void TriggerApply(List<TriggerContext> contexts)
         {
             TriggerApplySync();
@@ -124,6 +118,13 @@ namespace EWC.CustomWeapon.Properties.Effects
                 if (property is ITriggerCallback callback)
                     AddTriggerCallback(callback);
             base.OnPropertiesSetup();
+        }
+
+        public override void OnPropertiesSetupFinal()
+        {
+            base.OnPropertiesSetupFinal();
+            if (Invert)
+                ApplyProperties();
         }
 
         public override void Serialize(Utf8JsonWriter writer)
