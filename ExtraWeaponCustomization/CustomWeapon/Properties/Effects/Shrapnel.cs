@@ -376,7 +376,7 @@ namespace EWC.CustomWeapon.Properties.Effects
                 range = SearchRange > 0 ? SearchRange : MaxRange;
             else
                 range = SearchRange > 0 ? Math.Min(MaxRange, SearchRange) : MaxRange;
-            var angle = SearchAngle > 0 ? Math.Min(MaxAngle, SearchAngle) : MaxAngle;
+            var angle = SearchAngle > 0 ? SearchAngle : MaxAngle;
 
             SearchUtil.DupeCheckSet = new() { ignoreEnt };
             List<(EnemyAgent enemy, RaycastHit hit)> enemyHits;
