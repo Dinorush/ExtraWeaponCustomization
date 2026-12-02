@@ -184,6 +184,7 @@ namespace EWC.CustomWeapon.Properties.Traits.CustomProjectile
 
     public enum SearchMode
     {
+        None,
         Normal,
         AimDir, AimDirection = AimDir,
         AutoAim

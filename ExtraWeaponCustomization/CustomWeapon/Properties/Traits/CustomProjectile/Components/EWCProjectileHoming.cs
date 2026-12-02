@@ -81,7 +81,7 @@ namespace EWC.CustomWeapon.Properties.Traits.CustomProjectile.Components
                     ResetWeakspotList();
                     SendHomingTarget();
                 }
-                else
+                else if (_settings.SearchInitialMode != SearchMode.None)
                 {
                     if (_settings.SearchInitialMode == SearchMode.AimDir)
                         s_dir = _owner.FireDir;
