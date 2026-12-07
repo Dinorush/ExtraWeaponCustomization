@@ -127,10 +127,16 @@ namespace EWC.CustomWeapon.Structs
         {
             AddMod += other.AddMod - 1f;
             MultMod *= other.MultMod;
-            MaxMod = _hasMax || other._hasMax ? Math.Max(GetMax(), other.GetMax()) : 1f;
-            _hasMax |= other._hasMax;
-            MinMod = _hasMin || other._hasMin ? Math.Min(GetMin(), other.GetMin()) : 1f;
-            _hasMin |= other._hasMin;
+            if (_hasMax || other._hasMax)
+            {
+                MaxMod = Math.Max(GetMax(), other.GetMax());
+                _hasMax = true;
+            }
+            if (_hasMin || other._hasMin)
+            {
+                MinMod = Math.Min(GetMin(), other.GetMin());
+                _hasMin = true;
+            }
             OverrideMod = UseOverride ? OverrideMod : other.OverrideMod;
             UseOverride |= other.UseOverride;
             _isDirty = true;

@@ -32,6 +32,8 @@ namespace EWC.CustomWeapon
 
         public readonly CustomShotComponent ShotComponent;
         public readonly SpreadController SpreadController;
+        [HideFromIl2Cpp]
+        public ChargeSpeedController? ChargeSpeedController { get; private protected set; }
 
         private readonly PropertyController _propertyController;
 
@@ -122,6 +124,7 @@ namespace EWC.CustomWeapon
             _propertyController = new(Owner.Type, Weapon.Type);
             ShotComponent = new(this);
             SpreadController = new(Owner.Type, Weapon.Type);
+            ChargeSpeedController = null;
             _timeSensitiveCallbacks = new();
             _keyWatchers = new();
             enabled = false;
@@ -136,6 +139,7 @@ namespace EWC.CustomWeapon
         public virtual void OnUnWield()
         {
             SpreadController.Active = false;
+            ChargeSpeedController?.SetActive(false);
             ResetKeyWatchers();
             Invoke(StaticContext<WeaponUnWieldContext>.Instance);
         }
@@ -143,6 +147,7 @@ namespace EWC.CustomWeapon
         public virtual void OnWield()
         {
             SpreadController.Active = true;
+            ChargeSpeedController?.SetActive(true);
             Invoke(StaticContext<WeaponWieldContext>.Instance);
         }
 
@@ -265,6 +270,7 @@ namespace EWC.CustomWeapon
             InvokeAll(StaticContext<WeaponDestroyedContext>.Instance);
             _propertyController.Clear();
             SpreadController.Reset();
+            ChargeSpeedController?.Reset();
             DebuffIDs = DebuffGroup.DefaultGroupList;
             _keyWatchers.Clear();
             _lastStamina = 0;

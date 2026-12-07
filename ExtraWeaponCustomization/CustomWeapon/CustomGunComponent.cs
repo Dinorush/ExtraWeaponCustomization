@@ -51,6 +51,8 @@ namespace EWC.CustomWeapon
             CurrentFireRate = _lastFireRate = BaseFireRate = 1f / Math.Max(archData.ShotDelay, CustomWeaponData.MinShotDelay);
             CurrentBurstDelay = _burstDelay = archData.BurstDelay;
             CurrentCooldownDelay = _cooldownDelay = archData.SpecialCooldownTime;
+            if (Owner.IsType(Enums.OwnerType.Local))
+                ChargeSpeedController = new(UpdateChargeSpeed);
             CurrentChargeMod = 1f;
             _baseChargeTime = archData.SpecialChargetupTime;
         }
@@ -159,22 +161,17 @@ namespace EWC.CustomWeapon
 
         public void NotifyShotFired() => _lastFireTime = Clock.Time;
 
-        public void UpdateChargeTime()
+        private void UpdateChargeSpeed(float value, float oldValue)
         {
-            float newChargeSpeed = Math.Max(0.001f, Invoke(new WeaponChargeSpeedContext()).Value);
-            if (newChargeSpeed != _currentChargeSpeed)
+            CurrentChargeMod = 1f / value;
+            var chargeTime = _baseChargeTime * CurrentChargeMod;
+            Gun.ArchetypeData.SpecialChargetupTime = chargeTime;
+            var arch = ((LocalGunComp)Gun).GunArchetype;
+            if (arch.m_inChargeup)
             {
-                _currentChargeSpeed = Math.Max(newChargeSpeed, 0.001f);
-                CurrentChargeMod = 1f / _currentChargeSpeed;
-                var chargeTime = _baseChargeTime * CurrentChargeMod;
-                Gun.ArchetypeData.SpecialChargetupTime = chargeTime;
-                var arch = ((LocalGunComp)Gun).GunArchetype;
-                if (arch.m_inChargeup)
-                {
-                    var time = Clock.Time;
-                    var remainingProgress = time.MapInverted(_startChargeTime, arch.m_chargeupTimer, 1, 0);
-                    arch.m_chargeupTimer = time + remainingProgress * chargeTime;
-                }
+                var time = Clock.Time;
+                var remainingProgress = time.MapInverted(_startChargeTime, arch.m_chargeupTimer, 1, 0);
+                arch.m_chargeupTimer = time + remainingProgress * chargeTime;
             }
         }
 

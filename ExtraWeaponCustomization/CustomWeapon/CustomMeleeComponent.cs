@@ -20,6 +20,8 @@ namespace EWC.CustomWeapon
             {
                 _speedModifier = MeleeAttackSpeedAPI.AddModifier(1f, group: "EWC");
                 _chargeSpeedModifier = MeleeAttackSpeedAPI.AddChargeSpeedModifier(1f, group: "EWC");
+                if (Owner.IsType(Enums.OwnerType.Local))
+                    ChargeSpeedController = new(UpdateChargeSpeed);
             }
             else
             {
@@ -51,8 +53,9 @@ namespace EWC.CustomWeapon
             if (Owner.IsType(Enums.OwnerType.Local))
             {
                 _speedModifier.Enable(Invoke(new WeaponFireRateContext(1f)).Value);
-                _chargeSpeedModifier.Enable(Invoke(new WeaponChargeSpeedContext()).Value);
             }
         }
+
+        private void UpdateChargeSpeed(float value, float oldValue) => _chargeSpeedModifier.Enable(value);
     }
 }
